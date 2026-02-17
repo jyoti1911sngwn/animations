@@ -1,14 +1,24 @@
 import { useState } from "react";
 import AnimatedButton from "./AnimatedButton";
 import "./App.css";
-import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
-import { motion, AnimatePresence, easeOut } from "motion/react";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from "react-router-dom";
+
+import { motion, AnimatePresence, easeOut } from "framer-motion";
+
+/* ------------------ ANIMATION VARIANTS ------------------ */
 
 const container = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 1 },
+    transition: { staggerChildren: 0.15, delayChildren: 0.4 },
   },
 };
 
@@ -17,55 +27,53 @@ const items = {
   visible: { opacity: 1, y: 0 },
 };
 
+/* ------------------ APP ROOT ------------------ */
+
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <div className="app">
-          <nav className="nav">
-            <div>
-              <Link to="/">Home</Link>
-              <Link to="/about">About</Link>
-              <Link to="/settings">Settings</Link>
-            </div>
-          </nav>
-          <AnimatedRoutes />
-        </div>
-      </BrowserRouter>
-    </>
+    <BrowserRouter>
+      <div className="app">
+        <nav className="nav">
+          <div>
+            <Link to="/">Home</Link>
+            <Link to="/about">About</Link>
+            <Link to="/settings">Animations</Link>
+          </div>
+        </nav>
+
+        <AnimatedRoutes />
+      </div>
+    </BrowserRouter>
   );
 }
 
+/* ------------------ HOME PAGE ------------------ */
+
 function HomePage() {
-  const arr = ["green ", "green is green", "grass is green", "greass is grass"];
+  const arr = [
+    "Stagger list animation",
+    "Smooth entrance motion",
+    "Framer Motion variants",
+    "UI micro-interactions",
+  ];
+
   return (
     <>
       <motion.div
         initial={{ opacity: 0, y: -40, x: -40 }}
         animate={{ opacity: 1, y: 0, x: 0 }}
-        transition={{ duration: 1, ease: "easeInOut" }}
+        transition={{ duration: 0.8 }}
       >
-        <h1>hello!! </h1>
+        <h1>Animation Playground</h1>
+        <p>Basic entrance and stagger animations using Framer Motion</p>
       </motion.div>
 
-      <AnimatedButton>Get Started..</AnimatedButton>
-      <AnimatedButton>Click</AnimatedButton>
-      <motion.ul
-        variants={container}
-        initial="hidden"
-        animate="visible"
-        // initial={{ opacity: 0 }}
-        // animate={{ opacity: 1 }}
-        // transition={{ duration: 1 }}
-      >
+      <AnimatedButton>Primary Animated Button</AnimatedButton>
+      <AnimatedButton>Hover & Tap Motion</AnimatedButton>
+
+      <motion.ul variants={container} initial="hidden" animate="visible">
         {arr.map((val) => (
-          <motion.li
-            variants={items}
-            key={val}
-            // initial={{ opacity: 0 }}
-            // animate={{ opacity: 1 }}
-            // transition={{ duration: 1 }}
-          >
+          <motion.li variants={items} key={val}>
             {val}
           </motion.li>
         ))}
@@ -74,87 +82,135 @@ function HomePage() {
   );
 }
 
+/* ------------------ ABOUT PAGE ------------------ */
+
 function AboutPage() {
   return (
-    <motion.div
-      drag
-      dragConstraints={{ left: -80, right: 80, bottom: 80, top: -80 }}
-      dragElastic={0.2}
-    >
-      Drag me!!
-    </motion.div>
+    <>
+      <h1>Drag Interaction Demo</h1>
+
+      <motion.div
+        className="drag-box"
+        drag
+        dragConstraints={{ left: -80, right: 80, bottom: 80, top: -80 }}
+        dragElastic={0.2}
+      >
+        Drag me
+      </motion.div>
+    </>
   );
 }
+
+/* ------------------ SETTINGS / ANIMATION PAGE ------------------ */
 
 function SettingsPage() {
   const [open, setOpen] = useState(false);
   const [acc, setAcc] = useState(null);
+
   const itemsList = [
-    { id: "item 1", name: "this is item 1 " },
-    { id: "item 2", name: "this is item 2 " },
-    { id: "item 3", name: "this is item 3 " },
+    {
+      id: "Fade animation",
+      name: "This expands using layout + AnimatePresence",
+    },
+    {
+      id: "Accordion animation",
+      name: "Click to open and close smoothly",
+    },
+    {
+      id: "Layout motion",
+      name: "Framer Motion auto animates layout changes",
+    },
   ];
+
   return (
     <>
-      <button onClick={(prev) => setOpen(!prev)}>Toggle</button>
+      <h1>Advanced UI Animations</h1>
+
+      {/* ALERT */}
+      <button onClick={() => setOpen((prev) => !prev)}>
+        Toggle Notification
+      </button>
+
       <AnimatePresence mode="wait">
         {open && (
           <motion.div
+            className="alert"
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 0.4 }}
           >
-            This is alert
+            Animated alert using AnimatePresence
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div>
-        {itemsList.map((val, id) => (
-          <>
+      {/* ACCORDION */}
+      <div style={{ marginTop: 30 }}>
+        {itemsList.map((val, index) => (
+          <div key={index}>
             <motion.div
-              key={id}
+              className="acc-item"
               layout
-              onClick={(prev) => setAcc(prev === id ? null : id)}
+              onClick={() => setAcc(acc === index ? null : index)}
             >
               {val.id}
             </motion.div>
+
             <AnimatePresence>
-              {acc === id && <motion.p layout>{val.name}</motion.p>}
+              {acc === index && (
+                <motion.p
+                  className="acc-content"
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                >
+                  {val.name}
+                </motion.p>
+              )}
             </AnimatePresence>
-          </>
+          </div>
         ))}
       </div>
+
+      {/* LOOP ANIMATION */}
       <motion.button
-        animate={{ scale: [1, 1.5, 1] }}
+        className="flower-btn"
+        animate={{ scale: [1, 1.4, 1] }}
         transition={{
           duration: 1,
           repeat: Infinity,
           repeatType: "reverse",
-          // repeatDelay: 5
         }}
       >
-        🌸
+        🟢
+
       </motion.button>
     </>
   );
 }
 
+/* ------------------ PAGE TRANSITION ------------------ */
+
 function PageTransition({ children }) {
   return (
-    <motion.main 
-    initial={{opacity: 0 , x: 20}} 
-    animate={{opacity: 1, x:0}} 
-    transition={{ease: easeOut , duration: 1}} 
-    exit={{opacity: 0, x:-20}}>
+    <motion.main
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ ease: easeOut, duration: 0.5 }}
+    >
       {children}
     </motion.main>
   );
 }
 
+/* ------------------ ROUTES ------------------ */
+
 function AnimatedRoutes() {
   const location = useLocation();
+
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
